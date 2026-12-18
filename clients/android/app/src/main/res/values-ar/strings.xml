@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freefall</string>
+    <string name="service_name">وكيل Freefall</string>
+    <string name="service_description">كيخلي Freefall يشوف الشاشة ويضغط ويسحب ويكتب بلاصتك، غير ملي كيخدم طلب عطيتيه. الصور ديال الشاشة والنص اللي فيها كيمشيو للموديل اللي اخترتي ف Freefall. ضغط على إيقاف فالفقاعة باش توقفو فأي وقت.</string>
+    <string name="tagline">هضر، وهو يضغط.</string>
+    <string name="setup_title">الإعداد</string>
+    <string name="step_service">1. شعل وكيل Freefall ف إمكانية الوصول (Accessibility)</string>
+    <string name="step_mic">2. سمح بالميكروفون (للصوت)</string>
+    <string name="step_model">3. ختار موديل وحط المفتاح ديالو</string>
+    <string name="open_settings">فتح</string>
+    <string name="allow">سمح</string>
+    <string name="done_mark">✓ تم</string>
+    <string name="provider">المزود</string>
+    <string name="model_hint">الموديل (خاوي = الافتراضي)</string>
+    <string name="key_hint">مفتاح API</string>
+    <string name="key_saved_hint">المفتاح محفوظ فالتلفون (لصق باش تبدلو)</string>
+    <string name="save_key">حفظ المفتاح</string>
+    <string name="mode">الوضع</string>
+    <string name="mode_dry">تجربة: وريني شنو غادي يدير</string>
+    <string name="mode_ask">سولني قبل كل خطوة</string>
+    <string name="mode_act">خدم (كيسول غير فالخطوات الخطيرة)</string>
+    <string name="request_hint">شنو بغيتي يدير Freefall؟ مثلا: حل واتساب وصيفط لماما: راني جاي</string>
+    <string name="run">تشغيل</string>
+    <string name="talk">هضر</string>
+    <string name="stop">إيقاف</string>
+    <string name="listening">كنسمع…</string>
+    <string name="voice_lang">لغة الصوت</string>
+    <string name="voice_lang_default">لغة التلفون</string>
+    <string name="log">النشاط</string>
+    <string name="consent_title">قبل أول تشغيل</string>
+    <string name="consent_body">ملي كيخدم شي طلب، Freefall كياخد صور ديال الشاشة وكيقرا النص اللي فيها (أبدا ماشي خانات كلمات السر). كيتصيفطو مع الطلب ديالك لـ %1$s باش يخطط كل خطوة.\n\nضغط على إيقاف فالفقاعة باش توقفو فأي وقت. الخطوات اللي فيها إرسال، خلاص، حذف ولا اتصال ديما كتسولك قبل.\n\nتسمح؟</string>
+    <string name="consent_local">ملي كيخدم شي طلب، Freefall كياخد صور ديال الشاشة وكيقرا النص اللي فيها (أبدا ماشي خانات كلمات السر). كيمشيو للسيرفر اللي حطيتي (%1$s).\n\nضغط على إيقاف فالفقاعة باش توقفو فأي وقت. الخطوات اللي فيها إرسال، خلاص، حذف ولا اتصال ديما كتسولك قبل.\n\nتسمح؟</string>
+    <string name="yes">سمح</string>
+    <string name="no">ماشي دابا</string>
+    <string name="need_service">شعل وكيل Freefall ف Accessibility الأول.</string>
+    <string name="need_key">لصق مفتاح API ديال %1$s وضغط حفظ المفتاح.</string>
+    <string name="need_request">كتب ولا قول شنو بغيتي الأول.</string>
+    <string name="confirm_title">Freefall كيسول</string>
+    <string name="confirm_ok">ديرها</string>
+    <string name="confirm_skip">لا</string>
+    <string name="base_url_hint">رابط السيرفر (Ollama / LM Studio فالشبكة ديالك)</string>
+    <string name="max_steps">أقصى عدد ديال الخطوات</string>
+</resources>

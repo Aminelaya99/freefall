@@ -1,0 +1,111 @@
+# The two apps as downloads, on every push to a claude/ or apps/ branch and
+# by hand (Actions > Apps > Run workflow). Builds files and uploads them as
+# workflow artifacts (kept 14 days); never publishes a release.
+#   Freefall-windows-x64.msi   clients/windows/packaging/build-msi.ps1: the
+#                              client, the desktop app (freefall-app.exe) and
+#                              the bundled brain; installed, checked, removed
+#   freefall-app-screen.png    the desktop app's window on the runner's desktop
+#   Freefall-android.apk       clients/android (release build, debug-key
+#                              signed unless keystore secrets exist)
+name: Apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**", "apps/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_TOOLCHAIN: "1.98.1"
+
+jobs:
+  windows:
+    name: windows-msi
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Rust toolchain (pinned)
+        shell: bash
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component clippy --no-self-update
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Clippy and tests of the Windows client and app
+        shell: bash
+        run: |
+          RUSTFLAGS="-D warnings" cargo clippy --locked --manifest-path clients/Cargo.toml -p freefall-windows --all-targets
+          cargo test --locked --manifest-path clients/Cargo.toml -p freefall-windows --lib app
+      - name: Build, install, check and remove the MSI
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pyproject.toml -Pattern '^version = "(\d+\.\d+\.\d+)"').Matches[0].Groups[1].Value
+          clients/windows/packaging/build-msi.ps1 -HostPython python -Version $version
+          python -I scripts/ci/check_msi.py tables "clients/windows/packaging/out/Freefall-$version-x64.msi"
+          if ($LASTEXITCODE -ne 0) { throw "the MSI is incomplete (see above)" }
+          clients/windows/packaging/check-msi.ps1 -Msi "clients/windows/packaging/out/Freefall-$version-x64.msi" -Version $version
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item "clients/windows/packaging/out/Freefall-$version-x64.msi" out/Freefall-windows-x64.msi
+      - name: Screenshot of the desktop app on the runner's desktop
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath clients/target/release/freefall-app.exe -PassThru
+          Start-Sleep -Seconds 6
+          if ($app.HasExited) { throw "freefall-app.exe exited at start (code $($app.ExitCode))" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("out/freefall-app-screen.png")
+          Stop-Process -Id $app.Id
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: Freefall-windows
+          path: |
+            out/Freefall-windows-x64.msi
+            out/freefall-app-screen.png
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    name: android-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit tests, lint and the release APK
+        working-directory: clients/android
+        env:
+          FREEFALL_KEYSTORE_B64: ${{ secrets.FREEFALL_KEYSTORE_B64 }}
+          FREEFALL_KEYSTORE_PASSWORD: ${{ secrets.FREEFALL_KEYSTORE_PASSWORD }}
+          FREEFALL_KEY_ALIAS: ${{ secrets.FREEFALL_KEY_ALIAS }}
+          FREEFALL_KEY_PASSWORD: ${{ secrets.FREEFALL_KEY_PASSWORD }}
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          if [ -n "$FREEFALL_KEYSTORE_B64" ]; then
+            echo "$FREEFALL_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export FREEFALL_KEYSTORE="$RUNNER_TEMP/release.jks"
+          fi
+          ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p ../../out
+          cp app/build/outputs/apk/release/app-release.apk ../../out/Freefall-android.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: Freefall-android
+          path: out/Freefall-android.apk
+          if-no-files-found: error
+          retention-days: 14

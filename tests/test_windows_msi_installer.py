@@ -48,14 +48,19 @@ def test_a_start_menu_entry_runs_the_launcher():
     pkg = wxs().find(f"{W}Package")
     menu = [d for d in pkg.findall(f"{W}StandardDirectory") if d.get("Id") == "ProgramMenuFolder"]
     assert len(menu) == 1
-    (comp,) = menu[0].findall(f"{W}Component")
-    (link,) = comp.findall(f"{W}Shortcut")
-    assert link.get("Name") == "Freefall" and link.get("Target") == "[INSTALLFOLDER]freefall.cmd"
-    assert link.get("WorkingDirectory") == "INSTALLFOLDER"
-    key = comp.find(f"{W}RegistryValue")
-    assert key.get("KeyPath") == "yes" and key.get("Root") == "HKCU"  # ICE43
+    # Two entries: "Freefall" (the terminal launcher) and "Freefall App" (the desktop app).
+    targets = {"Freefall": "[INSTALLFOLDER]freefall.cmd", "Freefall App": "[INSTALLFOLDER]bin\\freefall-app.exe"}
+    comps = menu[0].findall(f"{W}Component")
+    assert len(comps) == 2
     feature = pkg.find(f"{W}Feature")
-    assert comp.get("Id") in {r.get("Id") for r in feature.findall(f"{W}ComponentRef")}
+    for comp in comps:
+        (link,) = comp.findall(f"{W}Shortcut")
+        assert targets.pop(link.get("Name")) == link.get("Target")
+        assert link.get("WorkingDirectory") == "INSTALLFOLDER"
+        key = comp.find(f"{W}RegistryValue")
+        assert key.get("KeyPath") == "yes" and key.get("Root") == "HKCU"  # ICE43
+        assert comp.get("Id") in {r.get("Id") for r in feature.findall(f"{W}ComponentRef")}
+    assert not targets
 
 
 def test_the_installer_has_pages_and_says_where_freefall_went():
@@ -155,9 +160,9 @@ def test_the_build_pins_the_ui_extension_and_passes_the_license():
 
 
 def test_no_new_program_ships_for_the_start_menu():
-    # The only program the build copies in is the client; cmd.exe runs the launchers.
+    # The programs the build copies in are the client and the desktop app; cmd.exe runs the launchers.
     copied = re.findall(r"Copy-Item -LiteralPath \(Join-Path [^)]*\"([^\"]+\.exe)\"\)", SCRIPT)
-    assert copied == ["clients\\target\\release\\freefall-windows.exe"]
+    assert copied == ["clients\\target\\release\\freefall-windows.exe", "clients\\target\\release\\freefall-app.exe"]
     assert 'foreach ($Launcher in @("freefall.cmd", "freefall-brain.cmd", "bin\\freefall-brain.cmd"))' in SCRIPT
     assert '($Text -replace "`r?`n", "`r`n")' in SCRIPT, "launchers are written with CRLF"
 

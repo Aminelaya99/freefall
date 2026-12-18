@@ -43,6 +43,39 @@ session:
 $env:CARGO_TARGET_DIR = "C:\ft"
 ```
 
+## The desktop app (`freefall-app.exe`)
+
+A window and a tray icon around `freefall-windows`, for people who do not
+want a terminal. The MSI installs it in `bin\` with a Start menu entry
+**Freefall App**.
+
+- Type a request and click **Run**, or click **Talk** (or press
+  **Ctrl+Alt+Space** anywhere) and say it. Voice uses Windows speech
+  recognition: turn on Settings > Privacy & security > Speech > Online speech
+  recognition, and allow desktop apps to use the microphone. Pick a dictation
+  language under Voice (it lists the speech languages installed on this PC).
+- **Mode:** *Dry run* (shows what it would do), *Guide* (points, you click),
+  or *Act on one app* (background mode on the app you name, e.g. `notepad`;
+  the pointer never moves). Drive mode stays off, as in the CLI.
+- **Model:** OpenRouter, OpenAI, Anthropic, Gemini, DeepSeek, Local (Ollama)
+  or Demo. The key is saved in Windows Credential Manager
+  (`Freefall/OPENROUTER_API_KEY` and so on) and given only to the run, in its
+  environment, as `FREEFALL_PROVIDER` and the key's usual variable.
+- Before the first run with a company the app says what is shared and with
+  whom; the answer is kept in `%APPDATA%\Freefall\app-settings.txt`
+  (settings only, never a key). Runs then pass `--yes`.
+- Each run is `freefall-windows.exe --text ... --mode ... [--private APP] --yes`
+  with no console window; its output streams into the window. **Stop** ends
+  the run (and the brain it started). Esc twice still stops everything.
+- Closing the window keeps Freefall in the tray; right-click the tray icon to
+  quit.
+
+Logic that decides something (settings, arguments, environment, consent text)
+is in `src/app/mod.rs` and tested on any OS; `src/app/ui.rs`, `creds.rs` and
+`speech.rs` call Windows only. On a machine that already has the v0.3.0 MSI,
+copying a newer `freefall-app.exe` into `C:\Program Files\Freefall\bin\`
+next to `freefall-windows.exe` is enough to try it.
+
 ## What each part does
 
 | Part | Windows API | Decisions (tested on any OS) |

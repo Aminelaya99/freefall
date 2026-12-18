@@ -55,12 +55,27 @@
                   WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\Freefall" Name="StartMenuEntry" Type="integer" Value="1" KeyPath="yes" />
       </Component>
+      <!-- The desktop app: a window and tray icon (bin\freefall-app.exe) that
+           takes typed or spoken requests and runs freefall-windows.exe. -->
+      <Component Id="StartMenuApp" Guid="9A4E2C71-6B3D-4F08-B5E2-7D1C0A9F3E64">
+        <Shortcut Id="FreefallAppStart"
+                  Name="Freefall App"
+                  Description="Type or say what Freefall should do on this PC"
+                  Target="[INSTALLFOLDER]bin\freefall-app.exe"
+                  Icon="FreefallIcon"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\Freefall" Name="StartMenuApp" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
     </StandardDirectory>
+
+    <!-- The desktop app's icon, for its Start menu entry. -->
+    <Icon Id="FreefallIcon" SourceFile="$(var.StageDir)\freefall.ico" />
 
     <Feature Id="Main" Title="Freefall" Level="1">
       <ComponentGroupRef Id="Staged" />
       <ComponentRef Id="PathEntry" />
       <ComponentRef Id="StartMenuEntry" />
+      <ComponentRef Id="StartMenuApp" />
     </Feature>
 
     <!-- License, progress and a last page. The last page names the folder,

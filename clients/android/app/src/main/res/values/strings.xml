@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freefall</string>
+    <string name="service_name">Freefall agent</string>
+    <string name="service_description">Lets Freefall see this screen and tap, swipe and type for you, only while a request you gave runs. Screenshots and the screen\'s text go to the model you picked in Freefall. Tap Stop on the bubble to stop at any time.</string>
+    <string name="tagline">Talk, it taps.</string>
+    <string name="setup_title">Setup</string>
+    <string name="step_service">1. Turn on the Freefall agent in Accessibility</string>
+    <string name="step_mic">2. Allow the microphone (for voice)</string>
+    <string name="step_model">3. Pick a model and paste its key</string>
+    <string name="open_settings">Open</string>
+    <string name="allow">Allow</string>
+    <string name="done_mark">✓ Done</string>
+    <string name="provider">Provider</string>
+    <string name="model_hint">Model (empty = default)</string>
+    <string name="key_hint">API key</string>
+    <string name="key_saved_hint">Key saved on this phone (paste to replace)</string>
+    <string name="save_key">Save key</string>
+    <string name="mode">Mode</string>
+    <string name="mode_dry">Dry run: show what it would do</string>
+    <string name="mode_ask">Ask before each step</string>
+    <string name="mode_act">Act (asks only for risky steps)</string>
+    <string name="request_hint">What should Freefall do? e.g. open WhatsApp and send Mom: I\'m on my way</string>
+    <string name="run">Run</string>
+    <string name="talk">Talk</string>
+    <string name="stop">Stop</string>
+    <string name="listening">Listening…</string>
+    <string name="voice_lang">Voice language</string>
+    <string name="voice_lang_default">Phone language</string>
+    <string name="log">Activity</string>
+    <string name="consent_title">Before the first run</string>
+    <string name="consent_body">While a request runs, Freefall takes screenshots of this phone and reads the text on screen (never password fields). They are sent, with your request, to %1$s to plan each step.\n\nTap Stop on the floating bubble to stop at any time. Steps that send, pay, delete or call always ask you first.\n\nAllow?</string>
+    <string name="consent_local">While a request runs, Freefall takes screenshots of this phone and reads the text on screen (never password fields). They go to the model server you set (%1$s).\n\nTap Stop on the floating bubble to stop at any time. Steps that send, pay, delete or call always ask you first.\n\nAllow?</string>
+    <string name="yes">Allow</string>
+    <string name="no">Not now</string>
+    <string name="need_service">Turn on the Freefall agent in Accessibility first.</string>
+    <string name="need_key">Paste an API key for %1$s and tap Save key.</string>
+    <string name="need_request">Type or say what you want first.</string>
+    <string name="confirm_title">Freefall asks</string>
+    <string name="confirm_ok">Do it</string>
+    <string name="confirm_skip">No</string>
+    <string name="base_url_hint">Server URL (Ollama / LM Studio on your network)</string>
+    <string name="max_steps">Max steps</string>
+</resources>

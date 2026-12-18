@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The model's API (the request, screenshots and the screen's text go to the provider the user picks). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Voice requests (Android's speech recognizer), only while Talk listens. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- "open WhatsApp": the launcher apps the agent may open by name. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
+    <!-- Cleartext is allowed only so a model server on the user's own network
+         (Ollama, LM Studio) can be reached; ModelClient refuses plain http to
+         any public host. -->
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_freefall"
+        android:roundIcon="@drawable/ic_freefall"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".AgentService"
+            android:exported="false"
+            android:label="@string/service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
+        </service>
+    </application>
+</manifest>
